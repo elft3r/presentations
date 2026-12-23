@@ -39,4 +39,4 @@ Source of truth for design tokens, component classes, and layout utilities is `c
 ### CI/CD
 
 - `.github/workflows/deploy.yml` — deploys `_site/` to GitHub Pages on push to main
-- `.github/workflows/preview.yml` — deploys PR previews to Cloudflare Pages with bot comment
+- `.github/workflows/preview.yml` — builds every PR (`build`, no secrets), then a separate job deploys the result to Cloudflare Pages with bot comment
