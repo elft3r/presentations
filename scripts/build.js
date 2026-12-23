@@ -160,4 +160,24 @@ ${rendered}  </main>
   fs.writeFileSync(path.join(siteDir, 'index.html'), html);
 }
 
+// 6. Fail if a deck points to a file that isn't there. A new reveal.js version can move its
+// files, and the copy steps above skip missing sources without an error.
+const missing = [];
+for (const pres of PRESENTATIONS) {
+  const deckDir = path.join(siteDir, pres);
+  const html = fs
+    .readFileSync(path.join(deckDir, 'index.html'), 'utf8')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  const refs = html.matchAll(/\s(?:src|href|data-external|data-external-replace)="([^"]+)"/g);
+  for (const [, ref] of refs) {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)) continue; // external link or anchor
+    const file = ref.split(/[?#]/)[0];
+    if (!fs.existsSync(path.join(deckDir, file))) missing.push(`${pres}/${file}`);
+  }
+}
+if (missing.length > 0) {
+  console.error(`\nMissing files:\n  ${missing.join('\n  ')}`);
+  process.exit(1);
+}
+
 console.log('\nBuild complete! Output in _site/');
