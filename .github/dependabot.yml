@@ -1,0 +1,30 @@
+---
+# Weekly updates for the site's packages and the GitHub Actions. Every update gets the
+# "build" check and a preview; merging stays manual, because updates can change the pages.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release, so a compromised or broken version is caught first.
+    # Security updates don't wait.
+    cooldown:
+      default-days: 7
+    groups:
+      packages-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
