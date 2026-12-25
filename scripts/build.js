@@ -16,8 +16,6 @@ marked.use({
   },
 });
 
-const STOCK_PLUGINS = ['highlight', 'markdown', 'notes'];
-
 function copyRecursive(src, dest) {
   if (!fs.existsSync(src)) return;
 
@@ -42,20 +40,15 @@ for (const pres of PRESENTATIONS) {
 
   console.log(`\nBuilding ${pres}...`);
 
-  // 1. Copy reveal.js dist files (core JS, CSS, themes)
+  // 1. Copy reveal.js dist files (core JS, CSS, themes, stock plugins). Start from an empty
+  // folder, so files from an older reveal.js version can't linger.
   console.log('  Copying reveal.js dist files...');
+  fs.rmSync(distDir, { recursive: true, force: true });
   copyRecursive(path.join(REVEAL_DIR, 'dist'), distDir);
+  // reveal.js embeds the fonts in its own themes; the custom theme loads them as files.
+  copyRecursive(path.join(REVEAL_DIR, 'css', 'theme', 'fonts'), path.join(distDir, 'theme', 'fonts'));
 
-  // 2. Copy stock plugins
-  console.log('  Copying reveal.js plugins...');
-  for (const plugin of STOCK_PLUGINS) {
-    copyRecursive(
-      path.join(REVEAL_DIR, 'plugin', plugin),
-      path.join(presDir, 'plugin', plugin)
-    );
-  }
-
-  // 3. Copy custom theme (from the shared custom-themes directory)
+  // 2. Copy custom theme (from the shared custom-themes directory)
   const customThemeDir = path.join(ROOT, 'custom-themes');
   if (fs.existsSync(customThemeDir)) {
     console.log('  Copying custom themes...');
@@ -67,7 +60,7 @@ for (const pres of PRESENTATIONS) {
     }
   }
 
-  // 4. Copy shared files (JS, sections) from shared/ directory
+  // 3. Copy shared files (JS, sections) from shared/ directory
   const sharedDir = path.join(ROOT, 'shared');
   if (fs.existsSync(sharedDir)) {
     console.log('  Copying shared files...');
@@ -77,7 +70,7 @@ for (const pres of PRESENTATIONS) {
   console.log(`  Done.`);
 }
 
-// 5. Stage presentations into _site/ output directory
+// 4. Stage presentations into _site/ output directory
 const siteDir = path.join(ROOT, '_site');
 if (fs.existsSync(siteDir)) {
   fs.rmSync(siteDir, { recursive: true });
@@ -160,23 +153,36 @@ ${rendered}  </main>
   fs.writeFileSync(path.join(siteDir, 'index.html'), html);
 }
 
-// 6. Fail if a deck points to a file that isn't there. A new reveal.js version can move its
-// files, and the copy steps above skip missing sources without an error.
-const missing = [];
+// 5. Fail if a deck, or a stylesheet it loads, points to a file that isn't there. A new
+// reveal.js version can move its files, and the copy steps above skip missing sources without
+// an error.
+const missing = new Set();
+const checkedCss = new Set();
+
+function checkRef(ref, fromDir) {
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)) return; // external link, data URI or anchor
+  const file = path.resolve(fromDir, ref.split(/[?#]/)[0]);
+  if (!fs.existsSync(file)) {
+    missing.add(path.relative(siteDir, file));
+  } else if (file.endsWith('.css') && !checkedCss.has(file)) {
+    checkedCss.add(file);
+    const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, , url] of css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/g)) {
+      checkRef(url, path.dirname(file));
+    }
+  }
+}
+
 for (const pres of PRESENTATIONS) {
   const deckDir = path.join(siteDir, pres);
   const html = fs
     .readFileSync(path.join(deckDir, 'index.html'), 'utf8')
     .replace(/<!--[\s\S]*?-->/g, '');
   const refs = html.matchAll(/\s(?:src|href|data-external|data-external-replace)="([^"]+)"/g);
-  for (const [, ref] of refs) {
-    if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)) continue; // external link or anchor
-    const file = ref.split(/[?#]/)[0];
-    if (!fs.existsSync(path.join(deckDir, file))) missing.push(`${pres}/${file}`);
-  }
+  for (const [, ref] of refs) checkRef(ref, deckDir);
 }
-if (missing.length > 0) {
-  console.error(`\nMissing files:\n  ${missing.join('\n  ')}`);
+if (missing.size > 0) {
+  console.error(`\nMissing files:\n  ${[...missing].join('\n  ')}`);
   process.exit(1);
 }
 

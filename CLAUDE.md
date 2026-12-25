@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A Reveal.js (v5.2.1) presentation repository containing multiple HTML slide decks deployed to GitHub Pages, with PR preview deployments via Cloudflare Pages.
+A Reveal.js (v6) presentation repository containing multiple HTML slide decks deployed to GitHub Pages, with PR preview deployments via Cloudflare Pages.
 
 ## Common Commands
 
-- **Build all presentations:** `npm run build` — copies reveal.js dist/plugins from node_modules into each presentation, copies custom themes, then stages everything into `_site/`
+- **Build all presentations:** `npm run build` — copies reveal.js (including its plugins and fonts) from node_modules into each presentation, copies custom themes, then stages everything into `_site/`
 - **Serve locally:** `npm run start:cloud-migrations`, `npm run start:docker-training`, `npm run start:secure-landing-zones` — serves on port 8000 via `npx serve`
 - **Check slide rendering:** `npm run check-render` — renders every slide headlessly in landscape and portrait (~25 s) and runs the render-based design checks that static inspection can't match: **overflow**, **contrast** (WCAG AA vs computed effective background), **console** (`pageerror` + `console.error`). Add deck names (`npm run check-render -- docker-training`), `-- --viewport=print` (or `--viewport=all` for landscape+portrait+print), or `-- --categories=contrast,overflow` to narrow. Output: `.claude/cache/render-report.{json,txt}`. Other design checks (broken image paths, GIF auto-play, focus indicators) are static grep invariants owned by the design-review agent — keeps the render pass fast and the checks reliable.
 - **Install deps:** `npm install`
@@ -20,13 +20,13 @@ A Reveal.js (v5.2.1) presentation repository containing multiple HTML slide deck
 Three independent presentations live in top-level directories: `cloud-migrations/`, `docker-training/`, `secure-landing-zones/`. Each contains:
 - `index.html` — main entry point with Reveal.js initialization
 - `sections/` — individual slide HTML files loaded dynamically via the custom `plugin/external/external.js` plugin using `data-external` attributes
-- `dist/` — reveal.js core files (copied by build, gitignored)
-- `plugin/` — reveal.js plugins (stock ones copied by build + custom `external/` and `title-footer/`)
+- `dist/` — reveal.js core files and stock plugins in `dist/plugin/` (rebuilt by every build, gitignored)
+- `plugin/external/` — custom plugin that loads the section files
 - `imgs/` — presentation-specific images
 
 ### Build System
 
-`scripts/build.js` is the sole build script. It iterates over the `PRESENTATIONS` array, copies reveal.js dist and plugins from `node_modules/`, overlays custom themes from `custom-themes/`, and stages output into `_site/`. To add a new presentation, add its directory name to the `PRESENTATIONS` array in this file and add a corresponding `start:` script in `package.json`.
+`scripts/build.js` is the sole build script. It iterates over the `PRESENTATIONS` array, copies reveal.js from `node_modules/`, overlays custom themes from `custom-themes/`, and stages output into `_site/`. To add a new presentation, add its directory name to the `PRESENTATIONS` array in this file and add a corresponding `start:` script in `package.json`.
 
 ### Shared Theming
 
