@@ -39,4 +39,4 @@ Source of truth for design tokens, component classes, and layout utilities is `c
 ### CI/CD
 
 - `.github/workflows/deploy.yml` — deploys `_site/` to GitHub Pages on push to main
-- `.github/workflows/preview.yml` — builds every PR (`build`, no secrets), then calls the shared workflow `pages-preview.yml` in elft3r/elft3r. That one deploys the result to Cloudflare Pages, comments the links, and cleans up when the PR closes. <https://presentations-preview.new-bridge.dev> shows the PR deployed last
+- `.github/workflows/preview.yml` — builds every PR (`build`, no secrets), then calls the shared workflow `pages-preview.yml` in elft3r/elft3r. That one deploys the result to Cloudflare Pages, comments the links, and cleans up when the PR closes.

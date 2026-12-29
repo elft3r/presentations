@@ -57,7 +57,6 @@ jobs:
     with:
       project: presentations
       host: presentations-15u.pages.dev
-      fixed-url: https://presentations-preview.new-bridge.dev
       list-folders: true # one link per deck
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
