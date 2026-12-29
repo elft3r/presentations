@@ -53,11 +53,10 @@ jobs:
     permissions:
       pull-requests: write # preview comment
       deployments: write # GitHub deployment entry
-    uses: elft3r/elft3r/.github/workflows/pages-preview.yml@main
+    uses: elft3r/elft3r/.github/workflows/pages-preview.yml@d4fa307e8475667a71b226317c09e32708d5a836
     with:
       project: presentations
       host: presentations-15u.pages.dev
-      fixed-url: https://presentations-preview.new-bridge.dev
       list-folders: true # one link per deck
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
