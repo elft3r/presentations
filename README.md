@@ -4,6 +4,6 @@
 
 In this repo, you will find all my presentations using [reveal.js](https://revealjs.com/).
 
-- [Cloud Migrations](https://elft3r.github.io/presentations/cloud-migrations/)
-- [Secure Landing Zones](https://elft3r.github.io/presentations/secure-landing-zones/)
-- [Docker Training](https://elft3r.github.io/presentations/docker-training/)
+- [Cloud Migrations](https://presentations.new-bridge.dev/cloud-migrations/)
+- [Secure Landing Zones](https://presentations.new-bridge.dev/secure-landing-zones/)
+- [Docker Training](https://presentations.new-bridge.dev/docker-training/)
