@@ -127,11 +127,13 @@ function parseArgs(argv) {
 }
 
 function ensureBuilt(decks) {
+  // Look for a plugin, not dist/reveal.js: a dist/ from reveal.js 5 has that file too, but
+  // the decks can't load with it.
   const missing = decks.filter(
-    (d) => !fs.existsSync(path.join(ROOT, d, 'dist', 'reveal.js'))
+    (d) => !fs.existsSync(path.join(ROOT, d, 'dist', 'plugin', 'highlight.js'))
   );
   if (missing.length === 0) return;
-  console.log(`Missing dist/ for ${missing.join(', ')} — running build...`);
+  console.log(`Missing or outdated dist/ for ${missing.join(', ')} — running build...`);
   const res = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build.js')], {
     stdio: 'inherit',
     cwd: ROOT,
@@ -764,6 +766,11 @@ async function run() {
   }
   console.log(`Report: ${opts.out}`);
   console.log(`        ${txtPath}`);
+
+  // A deck that couldn't be measured must not look like a clean pass.
+  const failed = errors.filter((e) => e.message.startsWith('measure failed'));
+  for (const e of failed) console.error(`${e.presentation}: ${e.message} (${e.url})`);
+  if (failed.length > 0) process.exit(2);
 
   process.exit(counts.CRITICAL ? 1 : 0);
 }

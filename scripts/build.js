@@ -153,9 +153,9 @@ ${rendered}  </main>
   fs.writeFileSync(path.join(siteDir, 'index.html'), html);
 }
 
-// 5. Fail if a deck, or a stylesheet it loads, points to a file that isn't there. A new
-// reveal.js version can move its files, and the copy steps above skip missing sources without
-// an error.
+// 5. Fail if a deck (its HTML or plugin list), or a stylesheet it loads, points to a file that
+// isn't there. A new reveal.js version can move its files, and the copy steps above skip missing
+// sources without an error.
 const missing = new Set();
 const checkedCss = new Set();
 
@@ -178,7 +178,7 @@ for (const pres of PRESENTATIONS) {
   const html = fs
     .readFileSync(path.join(deckDir, 'index.html'), 'utf8')
     .replace(/<!--[\s\S]*?-->/g, '');
-  const refs = html.matchAll(/\s(?:src|href|data-external|data-external-replace)="([^"]+)"/g);
+  const refs = html.matchAll(/(?:\s(?:src|href|data-external|data-external-replace)=|\bsrc:\s*)"([^"]+)"/g);
   for (const [, ref] of refs) checkRef(ref, deckDir);
 }
 if (missing.size > 0) {
